@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ordens de Serviço</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: oficina, direto, prático — ferramenta de trabalho da equipe Investsolo
+   IDEA: etiqueta de manutenção pendurada na ferramenta (tag com furo)
+   PICTURE: o quadro de OS em etiquetas é a própria imagem; faixa azul-marinho com brilho azul do logo
+   COLOUR and TYPE: paleta Investsolo — marinho #071324, azul #2ea8ff, branco; vermelho só p/ urgente; Lexend
+   LAYOUT: faixa marinho no topo com marca, filtros, grade de etiquetas, lista de itens em tabela */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#06101f);--ink:light-dark(#0b1a2e,#eaf2fb);--mut:light-dark(#566579,#93a4ba);--card:light-dark(#ffffff,#0d1b2e);--line:light-dark(#d6dfea,#1f3048);--y:#2ea8ff;--yd:#071324;--red:#d7261e;--blue:light-dark(#0a7fd6,#2ea8ff);--grn:#1d8a4e;--soft:light-dark(#eef4fb,#0a1627)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:2px solid var(--ink);background:transparent;padding:0 16px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.card:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pri{background:#2ea8ff;color:#04101f;border-color:#2ea8ff}
+.top{background:radial-gradient(120% 140% at 15% 120%,#0f2a4d 0,var(--yd) 60%);color:#fff;padding:22px max(5vw,16px) 22px;position:relative}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,#2ea8ff 30%,#7cc8ff 50%,#2ea8ff 70%,transparent);box-shadow:0 0 18px #2ea8ff}
+.brand{font-weight:600;font-size:18px;letter-spacing:-.01em;margin-bottom:4px}.brand span{color:#2ea8ff}.brand small{display:block;font-size:12px;font-weight:400;color:#93a4ba;letter-spacing:.12em}
+.hd{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto}
+.hd h1{font-size:clamp(32px,6vw,48px)}
+.sync{font-size:14px;font-weight:500}
+.sync::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#5b6b80;margin-right:6px}
+.sync.on::before{background:var(--grn)}
+.tabs{display:flex;gap:6px;max-width:1240px;margin:16px auto 0;flex-wrap:wrap}
+.tabs a{color:#cfe2f5;text-decoration:none;font-weight:500;padding:10px 16px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
+.tabs a.on{background:#2ea8ff;color:#04101f;font-weight:600}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 64px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}
+.chip{border:2px solid var(--line);border-radius:999px;min-height:40px;padding:0 14px;font-weight:600;font-size:15px}
+.chip b{margin-left:6px;font-variant-numeric:tabular-nums}
+.chip.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.srch{flex:1 1 220px;min-height:44px;border:2px solid var(--line);border-radius:8px;padding:0 12px;background:var(--card);font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:10px 10px 10px 10px;overflow:hidden;cursor:pointer;position:relative;display:flex;flex-direction:column;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card::before{content:"";position:absolute;top:12px;right:12px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--line);z-index:2}
+.card.urg{border-color:var(--red)}
+.card.done{opacity:.62}
+.ph{aspect-ratio:16/10;background:var(--soft);display:grid;place-items:center;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph svg{width:64px;height:64px;color:var(--mut)}
+.cb{padding:12px 14px 14px;display:grid;gap:4px}
+.no{font:700 15px Lexend,sans-serif;color:var(--mut)}
+.cb h3{font-size:22px}
+.meta{color:var(--mut);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px;font-weight:600}
+.tg{padding:2px 8px;border-radius:5px;background:var(--soft);white-space:nowrap}
+.t-Aberta{background:#ffe9a3;color:#5a4300}.t-Em{background:#d6e6ff;color:#0b3d91}.t-Aguardando{background:#ffe0cc;color:#8a3500}.t-Concluída{background:#d3f1df;color:#0e5a31}
+.t-Urgente{background:var(--red);color:#fff}.t-Alta{background:#ffd3d0;color:#8d1510}
+.empty{border:2px dashed var(--line);border-radius:10px;padding:40px 20px;text-align:center;color:var(--mut)}
+.empty h2{color:var(--ink);font-size:28px;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:14px;color:var(--mut);font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td a,.lnk{color:var(--blue);background:none;border:0;padding:0;min-height:0;font-weight:600;text-decoration:underline;cursor:pointer}
+tr.ok td:not(:first-child){text-decoration:line-through;color:var(--mut)}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--grn)}
+.sum{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 16px;font-size:17px}
+.sum b{font:700 30px Lexend,sans-serif;margin-right:6px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:20;overflow-y:auto;padding:24px 12px}
+.ov.on{display:block}
+.sheet{background:var(--bg);max-width:780px;margin:0 auto;border-radius:12px;overflow:hidden}
+.sh{background:var(--yd);color:#fff;border-bottom:3px solid #2ea8ff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sh h2{font-size:30px}
+.sbody{padding:20px;display:grid;gap:16px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+label input,label select,label textarea,.it input,.it select{min-height:44px;border:2px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card);font-size:16px;font-weight:400;width:100%}
+textarea{min-height:90px;resize:vertical}
+fieldset{border:2px solid var(--line);border-radius:10px;padding:12px 14px 14px;margin:0}
+legend{font:700 20px Lexend,sans-serif;padding:0 6px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.ft{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--soft)}
+.ft img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.ft button{position:absolute;top:4px;right:4px;min-height:32px;width:32px;padding:0;border:0;background:rgba(0,0,0,.65);color:#fff;border-radius:50%}
+.add{border:2px dashed var(--mut);border-radius:8px;aspect-ratio:1;display:grid;place-items:center;text-align:center;font-weight:600;color:var(--mut);cursor:pointer;font-size:14px;padding:6px}
+.add input{display:none}
+.it{display:grid;grid-template-columns:28px minmax(0,1fr) 68px 112px 120px 40px;gap:8px;align-items:center;margin-bottom:8px}
+.ith{font-size:13px;color:var(--mut);font-weight:600;margin-bottom:4px}
+.tot{border-radius:10px;padding:12px 14px;background:var(--soft);display:grid;gap:8px}
+.tot .big{font:700 26px Lexend,sans-serif;white-space:nowrap}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--grn)}
+.tot.over{background:light-dark(#ffe3e1,#3a1513)}.tot.over .meter i{background:var(--red)}.tot.over .msg{color:var(--red);font-weight:600}
+.t-over{background:var(--red);color:#fff}
+.it .x{min-height:40px;width:40px;padding:0;border-color:var(--line)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:16px 20px;border-top:2px solid var(--line)}
+.acts div{display:flex;gap:10px;flex-wrap:wrap}
+.danger{border-color:var(--red);color:var(--red)}
+.danger.arm{background:var(--red);color:#fff}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:30;display:none;place-items:center;padding:16px}
+.lb.on{display:grid}.lb img{max-width:100%;max-height:90vh;border-radius:6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#071324;color:#fff;border:1px solid #2ea8ff;padding:10px 16px;border-radius:8px;z-index:40;display:none;max-width:90vw}
+.toast.on{display:block}
+.note{font-size:13px;color:var(--mut);margin-top:24px}
+@media(max-width:600px){.it{grid-template-columns:28px minmax(0,1fr) 64px 40px;padding-bottom:8px;border-bottom:1px solid var(--line)}.it select{grid-column:2/3}.it [data-k=valor]{grid-column:3/5}.ith{display:none}.sh h2{font-size:26px}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+.gate{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 90% at 20% 110%,#0f2a4d 0,#071324 60%);color:#fff;display:none;place-items:center;padding:24px;text-align:center}
+.gate.on{display:grid}.gate .box{max-width:440px;display:grid;gap:16px;justify-items:center}
+.gate h1{font-size:clamp(30px,7vw,42px)}.gate p{color:#cfe2f5;margin:0}
+.user{font-size:14px;color:#cfe2f5;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.user button{min-height:36px;border-color:#cfe2f5;color:#fff;padding:0 12px;font-size:14px}
+.eq{display:grid;gap:8px;max-width:640px}.eq li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--card);overflow-wrap:anywhere}
+.eq ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+</style>
+</head><body>
+<div class="gate on" id="gate"><div class="box"><div class="brand"><span>invest</span>solo<small>fundações</small></div><h1 id="gt">Ordens de Serviço</h1><p id="gm">Carregando…</p><button class="pri" id="gb" hidden>Entrar com Google</button><button id="gs" hidden style="border-color:#cfe2f5;color:#fff">Sair</button></div></div>
+<header class="top">
+  <div class="hd">
+    <div><div class="brand"><span>invest</span>solo<small>fundações</small></div><h1>Ordens de Serviço — Manutenção</h1></div>
+    <div style="display:grid;gap:8px;justify-items:end"><div class="user"><span id="who"></span><button id="sair">Sair</button></div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="sync" id="sync">Conectando…</span><button class="pri" id="nova">+ Nova OS</button></div></div>
+  </div>
+  <nav class="tabs"><a href="#ordens" id="tabO">Ordens</a><a href="#itens" id="tabI">Itens para comprar / consertar</a><a href="#equipe" id="tabE">Equipe</a></nav>
+</header>
+<main class="wrap">
+  <section id="vO">
+    <div class="bar" id="chips"></div>
+    <div class="bar"><input class="srch" id="q" type="search" placeholder="Buscar por ferramenta, número ou descrição…" aria-label="Buscar"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section id="vI" hidden>
+    <div class="sum" id="sum"></div>
+    <div class="bar" id="ichips"></div>
+    <div id="itab"></div>
+    <div class="bar" style="margin-top:16px"><button id="copy">Copiar lista pendente</button></div>
+  </section>
+  <section id="vE" hidden class="eq">
+    <h2 style="font-size:28px">Quem pode usar o app</h2>
+    <p class="meta" style="margin:0">Só os e-mails desta lista conseguem entrar (com a conta Google). Qualquer pessoa da lista pode adicionar ou tirar outras.</p>
+    <form id="eqf" class="bar" style="margin:8px 0"><input class="srch" id="eqm" type="email" required placeholder="email@gmail.com" aria-label="E-mail para liberar"><button class="pri">Liberar acesso</button></form>
+    <ul id="eql"></ul>
+  </section>
+</main>
+<div class="ov" id="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="stl" id="sheet"></div></div>
+<div class="lb" id="lb"><img alt="Foto ampliada"></div>
+<div class="toast" id="toast"></div>
+<script type="module">
+import {firebaseConfig} from './config.js';
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,collection,doc,setDoc,deleteDoc,getDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST=['Aberta','Em andamento','Aguardando peça','Concluída'],PR=['Baixa','Média','Alta','Urgente'];
+let list=[],equipe=[],me=null,filt='Ativas',q='',itf='Pendentes',cur=null,orig=null,added=[],armT=0,unsubs=[];
+const fotoCache=new Map(),fotoLoad=new Map();
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')?s.split('-').reverse().join('/'):'';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const num=n=>'OS-'+String(n||0).padStart(4,'0');
+const stc=s=>'t-'+String(s).split(' ')[0];
+const tool='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3200)}
+function setSync(m,on){const s=$('#sync');s.textContent=m;s.classList.toggle('on',!!on)}
+const pend=o=>(o.itens||[]).filter(i=>!i.feito).length;
+const nv=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)&&n>0?n:0};
+const brl=v=>nv(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const sub=i=>(nv(i.qtd)||1)*nv(i.valor);
+const total=o=>(o.itens||[]).reduce((s,i)=>s+sub(i),0);
+const over=o=>nv(o.max)>0&&total(o)>nv(o.max);
+const sorted=()=>[...list].sort((a,b)=>(a.status==='Concluída')-(b.status==='Concluída')||PR.indexOf(b.prio)-PR.indexOf(a.prio)||(b.num||0)-(a.num||0));
+function gate(title,msg,btn,sair){const g=$('#gate');$('#gt').textContent=title;$('#gm').textContent=msg;$('#gb').hidden=!btn;$('#gs').hidden=!sair;g.classList.add('on')}
+
+/* Firebase */
+const pronto=firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.apiKey).startsWith('COLE');
+let auth=null,db=null;
+if(!pronto){gate('Falta configurar','Este app ainda não foi ligado ao Firebase. Preencha o arquivo config.js.',false,false)}
+else{
+  const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
+  onAuthStateChanged(auth,u=>{unsubs.forEach(f=>f());unsubs=[];list=[];me=u;
+    if(!u){gate('Ordens de Serviço','Entre com a sua conta Google para ver e abrir ordens de serviço.',true,false);return}
+    $('#who').textContent=u.email;gate('Ordens de Serviço','Verificando seu acesso…',false,false);start(u)});
+}
+function start(u){
+  unsubs.push(onSnapshot(collection(db,'os'),s=>{list=s.docs.map(d=>clone(d.data()));$('#gate').classList.remove('on');render();setSync('Sincronizado com a equipe',true)},
+    e=>{if(e.code==='permission-denied')gate('Acesso não liberado',`O e-mail ${u.email} ainda não está na lista da equipe. Peça para alguém da equipe liberar você na aba “Equipe”.`,false,true);else setSync('Erro de conexão — tentando de novo')}));
+  unsubs.push(onSnapshot(collection(db,'equipe'),s=>{equipe=s.docs.map(d=>d.id).sort();renderEquipe()},()=>{}));
+}
+$('#gb').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){toast('Não foi possível entrar: '+(e.code||e.message))}};
+$('#gs').onclick=$('#sair').onclick=()=>signOut(auth);
+
+/* fotos: cada foto é um documento em "fotos" (sem precisar do plano pago do Firebase) */
+function getFoto(id){if(fotoCache.has(id))return Promise.resolve(fotoCache.get(id));if(!fotoLoad.has(id))fotoLoad.set(id,getDoc(doc(db,'fotos',id)).then(s=>{const d=s.exists()&&String(s.data().data||'');const v=d&&d.startsWith('data:image/')?d:'';fotoCache.set(id,v);return v}).catch(()=>''));return fotoLoad.get(id)}
+function hydrate(root=document){root.querySelectorAll('img[data-fid]:not([src])').forEach(im=>getFoto(im.dataset.fid).then(v=>{if(v)im.src=v}))}
+
+function render(){
+  const cnt=f=>list.filter(f).length;
+  const cs=[['Ativas',o=>o.status!=='Concluída'],['Urgentes',o=>o.prio==='Urgente'&&o.status!=='Concluída'],...ST.map(s=>[s,o=>o.status===s]),['Todas',()=>true]];
+  $('#chips').innerHTML=cs.map(([n,f])=>`<button class="chip ${filt===n?'on':''}" data-f="${esc(n)}">${esc(n)}<b>${cnt(f)}</b></button>`).join('');
+  const ff=cs.find(c=>c[0]===filt)[1],qq=q.trim().toLowerCase();
+  const rows=sorted().filter(ff).filter(o=>!qq||[num(o.num),o.titulo,o.desc].join(' ').toLowerCase().includes(qq));
+  $('#grid').innerHTML=rows.length?rows.map(o=>{const p=(o.fotos||[])[0],n=pend(o);return `<article class="card ${o.prio==='Urgente'&&o.status!=='Concluída'?'urg':''} ${o.status==='Concluída'?'done':''}" tabindex="0" data-id="${esc(o.id)}">
+    <div class="ph">${p&&p.fid?`<img data-fid="${esc(p.fid)}" alt="">`:tool}</div>
+    <div class="cb"><div class="no">${esc(num(o.num))} · ${esc(fmtD(o.data))}</div><h3>${esc(o.titulo||'Sem título')}</h3>
+    <div class="tags"><span class="tg ${stc(o.status)}">${esc(o.status)}</span><span class="tg t-${esc(o.prio)}">${esc(o.prio)}</span>${n?`<span class="tg">${n} ${n>1?'itens pendentes':'item pendente'}</span>`:''}${(o.fotos||[]).length>1?`<span class="tg">${o.fotos.length} fotos</span>`:''}${total(o)||nv(o.max)?`<span class="tg ${over(o)?'t-over':''}">${esc(brl(total(o)))}${nv(o.max)?' de '+esc(brl(o.max)):''}${over(o)?' · acima do limite':''}</span>`:''}</div></div></article>`}).join('')
+   :`<div class="empty" style="grid-column:1/-1"><h2>${list.length?'Nenhuma OS neste filtro':'Nenhuma ordem de serviço ainda'}</h2><p>${list.length?'Troque o filtro ou a busca.':'Toque em “+ Nova OS” para registrar a primeira: ferramenta, fotos e itens para comprar ou consertar.'}</p></div>`;
+  hydrate($('#grid'));renderItens();
+}
+function allItens(){const r=[];for(const o of sorted())(o.itens||[]).forEach((it,i)=>r.push({o,it,i}));return r}
+function renderItens(){
+  const a=allItens(),pc=a.filter(x=>!x.it.feito&&x.it.tipo==='Comprar').length,pk=a.filter(x=>!x.it.feito&&x.it.tipo==='Consertar').length;
+  const vp=a.filter(x=>!x.it.feito).reduce((s,x)=>s+sub(x.it),0),ov=list.filter(o=>o.status!=='Concluída'&&over(o)).length;
+  $('#sum').innerHTML=`<span><b>${pc}</b>para comprar</span><span><b>${pk}</b>para consertar</span><span><b>${esc(brl(vp))}</b>em itens pendentes</span>${ov?`<span style="color:var(--red)"><b>${ov}</b>OS acima do limite</span>`:''}`;
+  const fs={Pendentes:x=>!x.it.feito,Comprar:x=>!x.it.feito&&x.it.tipo==='Comprar',Consertar:x=>!x.it.feito&&x.it.tipo==='Consertar',Resolvidos:x=>x.it.feito,Todos:()=>true};
+  $('#ichips').innerHTML=Object.keys(fs).map(k=>`<button class="chip ${itf===k?'on':''}" data-i="${k}">${k}</button>`).join('');
+  const r=a.filter(fs[itf]);
+  $('#itab').innerHTML=r.length?`<table class="stack"><thead><tr><th>Feito</th><th>Item</th><th>Qtd</th><th>Tipo</th><th>Valor</th><th>OS</th><th>Ferramenta</th></tr></thead><tbody>${r.map(x=>`<tr class="${x.it.feito?'ok':''}"><td><input type="checkbox" aria-label="Marcar como resolvido" data-o="${esc(x.o.id)}" data-x="${x.i}" ${x.it.feito?'checked':''}></td><td>${esc(x.it.desc)}</td><td class="n">${esc(x.it.qtd)}</td><td>${esc(x.it.tipo)}</td><td class="n">${sub(x.it)?esc(brl(sub(x.it))):''}</td><td><button class="lnk" data-open="${esc(x.o.id)}">${esc(num(x.o.num))}</button></td><td>${esc(x.o.titulo)}</td></tr>`).join('')}</tbody></table>`
+   :`<div class="empty"><h2>Nada aqui</h2><p>Os itens são adicionados dentro de cada OS, em “Itens para comprar ou consertar”.</p></div>`;
+}
+function renderEquipe(){const my=(me&&me.email||'').toLowerCase();$('#eql').innerHTML=equipe.map(e=>`<li><span>${esc(e)}${e===my?' (você)':''}</span>${e===my?'':`<button class="danger" data-rm="${esc(e)}">Tirar</button>`}</li>`).join('')||'<li>Ninguém na lista.</li>'}
+function route(){const h=location.hash;const i=h==='#itens',e=h==='#equipe';$('#vO').hidden=i||e;$('#vI').hidden=!i;$('#vE').hidden=!e;$('#tabO').classList.toggle('on',!i&&!e);$('#tabI').classList.toggle('on',i);$('#tabE').classList.toggle('on',e)}
+
+async function put(o){
+  o.atualizada=Date.now();o.por=me?me.email:'';
+  const i=list.findIndex(x=>x.id===o.id);if(i<0)list.push(o);else list[i]=o;render();
+  try{await setDoc(doc(db,'os',o.id),o)}catch(e){toast('Não foi possível salvar. Verifique a conexão.');throw e}
+}
+async function remove(o){list=list.filter(x=>x.id!==o.id);render();try{await Promise.all((o.fotos||[]).map(p=>deleteDoc(doc(db,'fotos',p.fid))));await deleteDoc(doc(db,'os',o.id))}catch(e){toast('Não foi possível excluir.')}}
+
+function open(id){
+  const o=list.find(x=>x.id===id);orig=o?clone(o):null;added=[];
+  cur=o?clone(o):{id:uid(),num:Math.max(0,...list.map(x=>x.num||0))+1,titulo:'',prio:'Média',status:'Aberta',data:today(),desc:'',fotos:[],itens:[]};
+  const opt=(arr,v)=>arr.map(s=>`<option ${s===v?'selected':''}>${esc(s)}</option>`).join('');
+  $('#sheet').innerHTML=`<div class="sh"><h2 id="stl">${esc(num(cur.num))}${o?'':' · nova'}</h2><button class="x" id="fecha" aria-label="Fechar" style="border-color:#fff;color:#fff">✕</button></div>
+  <div class="sbody">
+   <label>Ferramenta / equipamento *<input data-f="titulo" value="${esc(cur.titulo)}" placeholder="Ex.: Furadeira de bancada" required></label>
+   <div class="f2"><label>Prioridade<select data-f="prio">${opt(PR,cur.prio)}</select></label>
+   <label>Status<select data-f="status">${opt(ST,cur.status)}</select></label>
+   <label>Data de abertura<input type="date" data-f="data" value="${esc(cur.data)}"></label>
+   <label>Valor máximo de gasto (R$)<input type="number" inputmode="decimal" min="0" step="0.01" data-f="max" value="${esc(cur.max??'')}" placeholder="Ex.: 500,00"></label></div>
+   <label>Problema / descrição<textarea data-f="desc" placeholder="O que aconteceu, o que precisa ser feito">${esc(cur.desc)}</textarea></label>
+   <fieldset><legend>Fotos da ferramenta</legend><div class="fotos" id="fotos"></div></fieldset>
+   <fieldset><legend>Itens para comprar ou consertar</legend><div id="its"></div><button id="addit">+ Adicionar item</button><div class="tot" id="tot" style="margin-top:14px"></div></fieldset>
+  </div>
+  <div class="acts"><div>${o?'<button class="danger" id="del">Excluir OS</button>':''}</div><div><button id="canc">Cancelar</button><button class="pri" id="salva">Salvar OS</button></div></div>`;
+  drawFotos();drawIts();$('#ov').classList.add('on');document.body.style.overflow='hidden';setTimeout(()=>$('[data-f=titulo]').focus(),30);
+}
+function close(saved){
+  if(!saved&&added.length)added.forEach(f=>deleteDoc(doc(db,'fotos',f)).catch(()=>{}));
+  added=[];$('#ov').classList.remove('on');document.body.style.overflow='';cur=null;orig=null;
+}
+function drawFotos(){
+  $('#fotos').innerHTML=cur.fotos.map((p,i)=>`<div class="ft"><img data-fid="${esc(p.fid)}" alt="Foto ${i+1}" data-big="${i}"><button data-rf="${i}" aria-label="Remover foto">✕</button></div>`).join('')
+   +`<label class="add">+ Foto<br>(câmera ou galeria)<input type="file" accept="image/*" multiple id="file"></label>`;
+  hydrate($('#fotos'));
+}
+function drawTot(){
+  const t=total(cur),m=nv(cur.max),o=over(cur),el=$('#tot');if(!el)return;
+  el.classList.toggle('over',o);
+  el.innerHTML=`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline"><span>Total dos itens</span><span class="big">${esc(brl(t))}${m?` <small style="font-size:18px;font-weight:600">de ${esc(brl(m))}</small>`:''}</span></div>`
+   +(m?`<div class="meter" role="img" aria-label="${Math.round(t/m*100)}% do limite"><i style="width:${Math.min(100,t/m*100).toFixed(1)}%"></i></div><div class="msg">${o?`Passou do limite em ${esc(brl(t-m))}`:`Ainda pode gastar ${esc(brl(m-t))}`}</div>`:'<div class="meta">Defina um valor máximo de gasto acima para controlar o limite.</div>');
+}
+function drawIts(){
+  drawTot();
+  $('#its').innerHTML=(cur.itens.length?'<div class="it ith"><span></span><span>Item</span><span>Qtd</span><span>Tipo</span><span>Valor unit. (R$)</span><span></span></div>':'')+(cur.itens.length?cur.itens.map((t,i)=>`<div class="it"><input type="checkbox" data-k="feito" data-n="${i}" ${t.feito?'checked':''} aria-label="Resolvido"><input data-k="desc" data-n="${i}" value="${esc(t.desc)}" placeholder="Ex.: Correia, rolamento…" aria-label="Item"><input type="number" min="0" step="1" data-k="qtd" data-n="${i}" value="${esc(t.qtd)}" aria-label="Quantidade"><select data-k="tipo" data-n="${i}" aria-label="Tipo"><option ${t.tipo==='Comprar'?'selected':''}>Comprar</option><option ${t.tipo==='Consertar'?'selected':''}>Consertar</option></select><input type="number" inputmode="decimal" min="0" step="0.01" data-k="valor" data-n="${i}" value="${esc(t.valor??'')}" placeholder="R$ unit." aria-label="Valor unitário em reais"><button class="x" data-ri="${i}" aria-label="Remover item">✕</button></div>`).join('')
+   :'<p class="meta" style="margin:0 0 10px">Nenhum item. Adicione peças para comprar ou partes para consertar.</p>');
+}
+function shrink(file,max,qual){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',qual))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Formato de imagem não suportado'))};im.src=u})}
+async function addFotos(files){
+  const alvo=cur;
+  for(const f of files){
+    toast('Enviando foto…');
+    try{
+      let d=await shrink(f,1280,.72);if(d.length>900000)d=await shrink(f,900,.6);
+      const fid=uid();await setDoc(doc(db,'fotos',fid),{data:d,os:alvo.id,por:me.email,em:Date.now()});
+      fotoCache.set(fid,d);alvo.fotos.push({fid});if(cur===alvo){added.push(fid);drawFotos()}
+      toast('Foto adicionada');
+    }catch(e){toast('Não foi possível adicionar a foto: '+(e.message||'erro'))}
+  }
+}
+
+/* eventos */
+$('#nova').onclick=()=>open();
+$('#chips').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filt=b.dataset.f;render()}};
+$('#ichips').onclick=e=>{const b=e.target.closest('[data-i]');if(b){itf=b.dataset.i;renderItens()}};
+$('#q').oninput=e=>{q=e.target.value;render()};
+$('#grid').onclick=e=>{const c=e.target.closest('.card');if(c)open(c.dataset.id)};
+$('#grid').onkeydown=e=>{const c=e.target.closest('.card');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(c.dataset.id)}};
+$('#itab').onclick=e=>{const b=e.target.closest('[data-open]');if(b)open(b.dataset.open)};
+$('#itab').onchange=e=>{const c=e.target;if(!c.dataset.o)return;const o=list.find(x=>x.id===c.dataset.o);if(!o)return;const n=clone(o);n.itens[+c.dataset.x].feito=c.checked;put(n).catch(()=>{})};
+$('#copy').onclick=async()=>{const r=allItens().filter(x=>!x.it.feito);if(!r.length)return toast('Nenhum item pendente');
+  const t=['Comprar','Consertar'].map(k=>{const g=r.filter(x=>x.it.tipo===k);return g.length?k.toUpperCase()+':\n'+g.map(x=>`- ${x.it.qtd||1}x ${x.it.desc}${sub(x.it)?' — '+brl(sub(x.it)):''} (${num(x.o.num)} ${x.o.titulo})`).join('\n'):''}).filter(Boolean).join('\n\n');
+  const vt=r.reduce((s,x)=>s+sub(x.it),0);const t2=vt?t+'\n\nTOTAL ESTIMADO: '+brl(vt):t;
+  try{await navigator.clipboard.writeText(t2);toast('Lista copiada — cole no WhatsApp ou e-mail')}catch(e){toast('Não foi possível copiar')}};
+$('#eqf').onsubmit=async e=>{e.preventDefault();const m=$('#eqm').value.trim().toLowerCase();if(!m)return;
+  try{await setDoc(doc(db,'equipe',m),{por:me.email,em:Date.now()});$('#eqm').value='';toast('Acesso liberado para '+m)}catch(err){toast('Não foi possível liberar.')}};
+$('#eql').onclick=async e=>{const b=e.target.closest('[data-rm]');if(!b)return;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Confirmar';return}
+  try{await deleteDoc(doc(db,'equipe',b.dataset.rm));toast('Acesso removido')}catch(err){toast('Não foi possível remover.')}};
+$('#ov').onclick=e=>{if(e.target.id==='ov')close(false)};
+$('#sheet').oninput=e=>{const t=e.target;if(t.dataset.f)cur[t.dataset.f]=t.value;else if(t.dataset.k&&t.dataset.k!=='feito')cur.itens[+t.dataset.n][t.dataset.k]=t.value;if(t.dataset.f==='max'||/^(qtd|valor)$/.test(t.dataset.k||''))drawTot()};
+$('#sheet').onchange=e=>{const t=e.target;if(t.id==='file'){addFotos([...t.files]);t.value=''}else if(t.dataset.k==='feito')cur.itens[+t.dataset.n].feito=t.checked};
+$('#sheet').onclick=async e=>{const t=e.target.closest('button,img');if(!t)return;
+  if(t.id==='fecha'||t.id==='canc')close(false);
+  else if(t.id==='addit'){cur.itens.push({desc:'',qtd:1,tipo:'Comprar',feito:false});drawIts();const l=$('#its').querySelectorAll('[data-k=desc]');l[l.length-1].focus()}
+  else if(t.dataset.ri){cur.itens.splice(+t.dataset.ri,1);drawIts()}
+  else if(t.dataset.rf){cur.fotos.splice(+t.dataset.rf,1);drawFotos()}
+  else if(t.dataset.big){const v=fotoCache.get(cur.fotos[+t.dataset.big].fid);if(v){const lb=$('#lb');lb.querySelector('img').src=v;lb.classList.add('on')}}
+  else if(t.id==='del'){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Toque de novo para excluir';clearTimeout(armT);armT=setTimeout(()=>{t.classList.remove('arm');t.textContent='Excluir OS'},4000)}else{const o=orig;added.forEach(f=>deleteDoc(doc(db,'fotos',f)).catch(()=>{}));added=[];close(true);await remove(o);toast('OS excluída')}}
+  else if(t.id==='salva'){if(!cur.titulo.trim()){toast('Informe a ferramenta ou equipamento');$('[data-f=titulo]').focus();return}
+    cur.itens=cur.itens.filter(i=>String(i.desc).trim());const o=cur,old=orig;t.disabled=true;
+    try{await put(o);
+      const keep=new Set(o.fotos.map(p=>p.fid));[...((old&&old.fotos)||[]).map(p=>p.fid),...added].filter(f=>!keep.has(f)).forEach(f=>deleteDoc(doc(db,'fotos',f)).catch(()=>{}));added=[];
+      close(true);toast(over(o)?'OS salva — atenção: passou do valor máximo de gasto':'OS salva')}catch(e){t.disabled=false}}};
+$('#lb').onclick=()=>$('#lb').classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#lb').classList.contains('on'))$('#lb').classList.remove('on');else if(cur)close(false)}});
+window.addEventListener('hashchange',route);
+route();render();
+</script>
+</body></html>
