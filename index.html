@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="theme-color" content="#071324">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="theme-color" content="#14467f">
 <title>Ordens de Serviço</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -9,7 +9,7 @@
    PICTURE: o quadro de OS em etiquetas é a própria imagem; faixa azul-marinho com brilho azul do logo
    COLOUR and TYPE: paleta Investsolo — marinho #071324, azul #2ea8ff, branco; vermelho só p/ urgente; Lexend
    LAYOUT: faixa marinho no topo com marca, filtros, grade de etiquetas, lista de itens em tabela */
-:root{color-scheme:light;--bg:light-dark(#f2f6fb,#06101f);--ink:light-dark(#0b1a2e,#eaf2fb);--mut:light-dark(#566579,#93a4ba);--card:light-dark(#ffffff,#0d1b2e);--line:light-dark(#d6dfea,#1f3048);--y:#2ea8ff;--yd:#071324;--red:#d7261e;--blue:light-dark(#0a7fd6,#2ea8ff);--grn:#1d8a4e;--soft:light-dark(#e6eef8,#0a1627)}
+:root{color-scheme:light;--bg:light-dark(#f2f6fb,#06101f);--ink:light-dark(#0b1a2e,#eaf2fb);--mut:light-dark(#566579,#93a4ba);--card:light-dark(#ffffff,#0d1b2e);--line:light-dark(#d6dfea,#1f3048);--y:#2ea8ff;--yd:#14467f;--red:#d7261e;--blue:light-dark(#0a7fd6,#2ea8ff);--grn:#1d8a4e;--soft:light-dark(#e6eef8,#0a1627)}
 :root,:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
@@ -18,7 +18,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:8px;border:2px solid var(--ink);background:transparent;padding:0 16px;font-weight:600}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.card:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .pri{background:#2ea8ff;color:#04101f;border-color:#2ea8ff}
-.top{background:radial-gradient(120% 140% at 15% 120%,#0f2a4d 0,var(--yd) 60%);color:#fff;padding:22px max(5vw,16px) 22px;position:relative}
+.top{background:radial-gradient(120% 140% at 15% 120%,#2a6bb0 0,var(--yd) 60%);color:#fff;padding:22px max(5vw,16px) 22px;position:relative}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,#2ea8ff 30%,#7cc8ff 50%,#2ea8ff 70%,transparent);box-shadow:0 0 18px #2ea8ff}
 .brand{font-weight:600;font-size:18px;letter-spacing:-.01em;margin-bottom:4px}.brand span{color:#2ea8ff}.brand small{display:block;font-size:12px;font-weight:400;color:#93a4ba;letter-spacing:.12em}
 .hd{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto}
@@ -104,10 +104,10 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style>
-.gate{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 90% at 20% 110%,#0f2a4d 0,#071324 60%);color:#fff;display:none;place-items:center;padding:24px;overflow-y:auto}
+.gate{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 90% at 20% 110%,#2a6bb0 0,#14467f 60%);color:#fff;display:none;place-items:center;padding:24px;overflow-y:auto}
 .gate.on{display:grid}.gate .box{width:min(100%,400px);display:grid;gap:14px}
 .gate h1{font-size:clamp(30px,7vw,40px)}.gate p{color:#cfe2f5;margin:0}
-.gate label{color:#cfe2f5}.gate input{min-height:48px;border:2px solid #1f3048;border-radius:8px;padding:8px 12px;background:#0d1b2e;color:#fff;font-size:16px;width:100%}
+.gate label{color:#cfe2f5}.gate input{min-height:48px;border:2px solid #4a7fb8;border-radius:8px;padding:8px 12px;background:#0f3a6a;color:#fff;font-size:16px;width:100%}
 .gate .err{color:#ff9d97;min-height:1.4em}
 .user{font-size:14px;color:#cfe2f5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .user button{min-height:36px;border-color:#cfe2f5;color:#fff;padding:0 12px;font-size:14px}
@@ -166,7 +166,7 @@ const num=n=>'OS-'+String(n||0).padStart(4,'0');
 const stc=s=>'t-'+String(s).split(' ')[0];
 const tool='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>';
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3600)}
-function setSync(m,on){const s=$('#sync');s.textContent=m;s.classList.toggle('on',!!on)}
+function setSync(m,on){const s=$('#sync');s.textContent=m;s.classList.toggle('on',!!on);s.hidden=!!on}
 const pend=o=>(o.itens||[]).filter(i=>!i.feito).length;
 const nv=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)&&n>0?n:0};
 const brl=v=>nv(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -234,10 +234,10 @@ const apagarFotos=ids=>{if(ids.length)sb.storage.from('anexos').remove(ids.map(f
 
 function render(){
   const cnt=f=>list.filter(f).length;
-  const cs=[['Ativas',o=>o.status!=='Concluída'],['Urgentes',o=>o.prio==='Urgente'&&o.status!=='Concluída'],...ST.map(s=>[s,o=>o.status===s]),['Todas',()=>true]];
+  const cs=[['Ativas',o=>o.status!=='Concluída'],['Urgentes',o=>o.prio==='Urgente'&&o.status!=='Concluída'],...['Em andamento','Aguardando peça'].map(s=>[s,o=>o.status===s])];
   $('#chips').innerHTML=cs.map(([n,f])=>`<button class="chip ${filt===n?'on':''}" data-f="${esc(n)}">${esc(n)}<b>${cnt(f)}</b></button>`).join('');
   const ff=cs.find(c=>c[0]===filt)[1],qq=q.trim().toLowerCase();
-  const rows=sorted().filter(ff).filter(o=>!qq||[num(o.num),o.titulo,o.desc].join(' ').toLowerCase().includes(qq));
+  const rows=sorted().filter(o=>qq?true:ff(o)).filter(o=>!qq||[num(o.num),o.titulo,o.desc].join(' ').toLowerCase().includes(qq));
   $('#grid').innerHTML=rows.length?rows.map(o=>{const p=(o.fotos||[])[0],n=pend(o);return `<article class="card ${o.prio==='Urgente'&&o.status!=='Concluída'?'urg':''} ${o.status==='Concluída'?'done':''}" tabindex="0" data-id="${esc(o.id)}">
     <div class="ph">${p&&p.fid?`<img data-fid="${esc(p.fid)}" alt="">`:tool}</div>
     <div class="cb"><div class="no">${esc(num(o.num))} · ${esc(fmtD(o.data))}</div><h3>${esc(o.titulo||'Sem título')}</h3>
