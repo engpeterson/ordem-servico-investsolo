@@ -104,23 +104,33 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style>
-.gate{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 90% at 20% 110%,#0f2a4d 0,#071324 60%);color:#fff;display:none;place-items:center;padding:24px;text-align:center}
-.gate.on{display:grid}.gate .box{max-width:440px;display:grid;gap:16px;justify-items:center}
-.gate h1{font-size:clamp(30px,7vw,42px)}.gate p{color:#cfe2f5;margin:0}
-.user{font-size:14px;color:#cfe2f5;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.gate{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 90% at 20% 110%,#0f2a4d 0,#071324 60%);color:#fff;display:none;place-items:center;padding:24px;overflow-y:auto}
+.gate.on{display:grid}.gate .box{width:min(100%,400px);display:grid;gap:14px}
+.gate h1{font-size:clamp(30px,7vw,40px)}.gate p{color:#cfe2f5;margin:0}
+.gate label{color:#cfe2f5}.gate input{min-height:48px;border:2px solid #1f3048;border-radius:8px;padding:8px 12px;background:#0d1b2e;color:#fff;font-size:16px;width:100%}
+.gate .err{color:#ff9d97;min-height:1.4em}
+.user{font-size:14px;color:#cfe2f5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .user button{min-height:36px;border-color:#cfe2f5;color:#fff;padding:0 12px;font-size:14px}
-.eq{display:grid;gap:8px;max-width:640px}.eq li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--card);overflow-wrap:anywhere}
-.eq ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 </style>
+<script src="js/supabase.min.js"></script>
+<script src="js/config.js"></script>
 </head><body>
-<div class="gate on" id="gate"><div class="box"><div class="brand"><span>invest</span>solo<small>fundações</small></div><h1 id="gt">Ordens de Serviço</h1><p id="gm">Carregando…</p><button class="pri" id="gb" hidden>Entrar com Google</button><button id="gs" hidden style="border-color:#cfe2f5;color:#fff">Sair</button></div></div>
+<div class="gate on" id="gate"><form class="box" id="lf">
+  <div class="brand"><span>invest</span>solo<small>fundações</small></div>
+  <h1>Ordens de Serviço</h1>
+  <p id="gm">Entre com o mesmo e-mail e senha do sistema InvestSolo.</p>
+  <label>E-mail<input id="le" type="email" autocomplete="username" required></label>
+  <label>Senha<input id="ls" type="password" autocomplete="current-password" required></label>
+  <div class="err" id="lerr" role="alert"></div>
+  <button class="pri" id="lb2">Entrar</button>
+</form></div>
 <header class="top">
   <div class="hd">
     <div><div class="brand"><span>invest</span>solo<small>fundações</small></div><h1>Ordens de Serviço — Manutenção</h1></div>
     <div style="display:grid;gap:8px;justify-items:end"><div class="user"><span id="who"></span><button id="sair">Sair</button></div>
     <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="sync" id="sync">Conectando…</span><button class="pri" id="nova">+ Nova OS</button></div></div>
   </div>
-  <nav class="tabs"><a href="#ordens" id="tabO">Ordens</a><a href="#itens" id="tabI">Itens para comprar / consertar</a><a href="#equipe" id="tabE">Equipe</a></nav>
+  <nav class="tabs"><a href="#ordens" id="tabO">Ordens</a><a href="#itens" id="tabI">Itens para comprar / consertar</a></nav>
 </header>
 <main class="wrap">
   <section id="vO">
@@ -134,35 +144,28 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div id="itab"></div>
     <div class="bar" style="margin-top:16px"><button id="copy">Copiar lista pendente</button></div>
   </section>
-  <section id="vE" hidden class="eq">
-    <h2 style="font-size:28px">Quem pode usar o app</h2>
-    <p class="meta" style="margin:0">Só os e-mails desta lista conseguem entrar (com a conta Google). Qualquer pessoa da lista pode adicionar ou tirar outras.</p>
-    <form id="eqf" class="bar" style="margin:8px 0"><input class="srch" id="eqm" type="email" required placeholder="email@gmail.com" aria-label="E-mail para liberar"><button class="pri">Liberar acesso</button></form>
-    <ul id="eql"></ul>
-  </section>
+  <p class="note">Quem pode entrar: os mesmos usuários cadastrados em “Usuários” no sistema InvestSolo.</p>
 </main>
 <div class="ov" id="ov"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="stl" id="sheet"></div></div>
 <div class="lb" id="lb"><img alt="Foto ampliada"></div>
 <div class="toast" id="toast"></div>
-<script type="module">
-import {firebaseConfig} from './config.js';
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getFirestore,collection,doc,setDoc,deleteDoc,getDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-
+<script>
+{
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ST=['Aberta','Em andamento','Aguardando peça','Concluída'],PR=['Baixa','Média','Alta','Urgente'];
-let list=[],equipe=[],me=null,filt='Ativas',q='',itf='Pendentes',cur=null,orig=null,added=[],armT=0,unsubs=[];
+const KEY='os_manutencao',PASTA='os-manutencao/';
+let list=[],base=[],me=null,filt='Ativas',q='',itf='Pendentes',cur=null,orig=null,added=[],armT=0,syncT=0,saveT=0,salvando=false,pendente=false;
 const fotoCache=new Map(),fotoLoad=new Map();
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')?s.split('-').reverse().join('/'):'';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const clone=o=>JSON.parse(JSON.stringify(o));
+const clone=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));
+const igual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const num=n=>'OS-'+String(n||0).padStart(4,'0');
 const stc=s=>'t-'+String(s).split(' ')[0];
 const tool='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>';
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3200)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3600)}
 function setSync(m,on){const s=$('#sync');s.textContent=m;s.classList.toggle('on',!!on)}
 const pend=o=>(o.itens||[]).filter(i=>!i.feito).length;
 const nv=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)&&n>0?n:0};
@@ -171,29 +174,63 @@ const sub=i=>(nv(i.qtd)||1)*nv(i.valor);
 const total=o=>(o.itens||[]).reduce((s,i)=>s+sub(i),0);
 const over=o=>nv(o.max)>0&&total(o)>nv(o.max);
 const sorted=()=>[...list].sort((a,b)=>(a.status==='Concluída')-(b.status==='Concluída')||PR.indexOf(b.prio)-PR.indexOf(a.prio)||(b.num||0)-(a.num||0));
-function gate(title,msg,btn,sair){const g=$('#gate');$('#gt').textContent=title;$('#gm').textContent=msg;$('#gb').hidden=!btn;$('#gs').hidden=!sair;g.classList.add('on')}
 
-/* Firebase */
-const pronto=firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.apiKey).startsWith('COLE');
-let auth=null,db=null;
-if(!pronto){gate('Falta configurar','Este app ainda não foi ligado ao Firebase. Preencha o arquivo config.js.',false,false)}
+/* Supabase: o mesmo banco e os mesmos usuários do sistema InvestSolo */
+const ok=typeof supabase!=='undefined'&&typeof NUVEM_CONFIG!=='undefined';
+const sb=ok?supabase.createClient(NUVEM_CONFIG.url,NUVEM_CONFIG.chavePublica,{auth:{storageKey:'os_sb_sessao',persistSession:true,autoRefreshToken:true}}):null;
+const listaOk=l=>Array.isArray(l)&&l.every(x=>x&&typeof x==='object'&&x.id);
+/* junta a lista local com a da nuvem: só o que mudou aqui desde a última vez é aplicado sobre a da nuvem */
+function mesclar(b,local,remoto){
+  if(!listaOk(remoto))return local;
+  const bm=new Map((b||[]).map(x=>[x.id,x])),lm=new Map(local.map(x=>[x.id,x])),alt=new Map();
+  local.forEach(x=>{const o=bm.get(x.id);if(!o||!igual(o,x))alt.set(x.id,x)});
+  const exc=new Set([...bm.keys()].filter(id=>!lm.has(id))),r=[],vis=new Set();
+  remoto.forEach(x=>{if(exc.has(x.id))return;r.push(alt.has(x.id)?alt.get(x.id):x);vis.add(x.id)});
+  local.forEach(x=>{if(alt.has(x.id)&&!vis.has(x.id))r.push(x)});return r;
+}
+async function baixar(){const {data,error}=await sb.from('app_state').select('value').eq('key',KEY);if(error)throw error;return data&&data[0]?data[0].value:[]}
+async function atualizar(){
+  if(salvando||pendente||!me)return;
+  try{const r=await baixar();if(salvando||pendente)return;if(!igual(r,list)){list=clone(r);base=clone(r);render()}else base=clone(r);setSync('Sincronizado com a equipe',true)}
+  catch(e){setSync('Sem conexão — tentando de novo')}
+}
+function agendar(){pendente=true;setSync('Salvando…');clearTimeout(saveT);saveT=setTimeout(enviar,400)}
+async function enviar(){
+  if(salvando){clearTimeout(saveT);saveT=setTimeout(enviar,500);return}
+  salvando=true;pendente=false;const local=clone(list);
+  try{
+    const remoto=await baixar(),m=mesclar(base,local,remoto);
+    const {error}=await sb.from('app_state').upsert({key:KEY,value:m,updated_at:new Date().toISOString(),updated_by:me.email});
+    if(error)throw error;
+    base=clone(m);if(!pendente){if(!igual(m,list)){list=clone(m);render()}}
+    setSync(pendente?'Salvando…':'Sincronizado com a equipe',!pendente);
+  }catch(e){pendente=true;setSync('Não salvou — tentando de novo');
+    if(/row-level|permission|policy|42501/i.test((e&&(e.message||e.code))||''))toast('Seu usuário não tem permissão. Peça para cadastrar seu e-mail em Usuários no sistema InvestSolo.');
+    clearTimeout(saveT);saveT=setTimeout(enviar,10000)}
+  finally{salvando=false}
+  if(pendente&&!saveT)saveT=setTimeout(enviar,300);
+}
+async function entrar(u){
+  me=u;$('#who').textContent=u.email;$('#gate').classList.remove('on');setSync('Conectando…');
+  try{const r=await baixar();list=clone(r);base=clone(r);render();setSync('Sincronizado com a equipe',true)}catch(e){setSync('Sem conexão — tentando de novo')}
+  clearInterval(syncT);syncT=setInterval(()=>{if(!document.hidden)atualizar()},20000);
+}
+function sairTela(){me=null;list=[];base=[];clearInterval(syncT);render();$('#gate').classList.add('on')}
+if(!sb){$('#gm').textContent='Não foi possível carregar a conexão com o banco. Verifique a internet e recarregue a página.'}
 else{
-  const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
-  onAuthStateChanged(auth,u=>{unsubs.forEach(f=>f());unsubs=[];list=[];me=u;
-    if(!u){gate('Ordens de Serviço','Entre com a sua conta Google para ver e abrir ordens de serviço.',true,false);return}
-    $('#who').textContent=u.email;gate('Ordens de Serviço','Verificando seu acesso…',false,false);start(u)});
+  sb.auth.getSession().then(({data})=>{if(data&&data.session)entrar(data.session.user)});
+  $('#lf').onsubmit=async e=>{e.preventDefault();const b=$('#lb2');b.disabled=true;$('#lerr').textContent='';
+    const {data,error}=await sb.auth.signInWithPassword({email:$('#le').value.trim(),password:$('#ls').value});b.disabled=false;
+    if(error){$('#lerr').textContent=/Invalid login/i.test(error.message)?'E-mail ou senha incorretos.':'Não foi possível entrar: '+error.message;return}
+    $('#ls').value='';entrar(data.user)};
+  $('#sair').onclick=async()=>{if(pendente)await enviar();await sb.auth.signOut();sairTela()};
+  window.addEventListener('focus',atualizar);
 }
-function start(u){
-  unsubs.push(onSnapshot(collection(db,'os'),s=>{list=s.docs.map(d=>clone(d.data()));$('#gate').classList.remove('on');render();setSync('Sincronizado com a equipe',true)},
-    e=>{if(e.code==='permission-denied')gate('Acesso não liberado',`O e-mail ${u.email} ainda não está na lista da equipe. Peça para alguém da equipe liberar você na aba “Equipe”.`,false,true);else setSync('Erro de conexão — tentando de novo')}));
-  unsubs.push(onSnapshot(collection(db,'equipe'),s=>{equipe=s.docs.map(d=>d.id).sort();renderEquipe()},()=>{}));
-}
-$('#gb').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){toast('Não foi possível entrar: '+(e.code||e.message))}};
-$('#gs').onclick=$('#sair').onclick=()=>signOut(auth);
 
-/* fotos: cada foto é um documento em "fotos" (sem precisar do plano pago do Firebase) */
-function getFoto(id){if(fotoCache.has(id))return Promise.resolve(fotoCache.get(id));if(!fotoLoad.has(id))fotoLoad.set(id,getDoc(doc(db,'fotos',id)).then(s=>{const d=s.exists()&&String(s.data().data||'');const v=d&&d.startsWith('data:image/')?d:'';fotoCache.set(id,v);return v}).catch(()=>''));return fotoLoad.get(id)}
-function hydrate(root=document){root.querySelectorAll('img[data-fid]:not([src])').forEach(im=>getFoto(im.dataset.fid).then(v=>{if(v)im.src=v}))}
+/* fotos: bucket "anexos" (privado), pasta os-manutencao/ */
+function getFoto(fid){if(fotoCache.has(fid))return Promise.resolve(fotoCache.get(fid));if(!fotoLoad.has(fid))fotoLoad.set(fid,sb.storage.from('anexos').download(PASTA+fid+'.jpg').then(({data})=>{const u=data?URL.createObjectURL(data):'';fotoCache.set(fid,u);return u}).catch(()=>''));return fotoLoad.get(fid)}
+function hydrate(root){root.querySelectorAll('img[data-fid]:not([src])').forEach(im=>getFoto(im.dataset.fid).then(v=>{if(v)im.src=v}))}
+const apagarFotos=ids=>{if(ids.length)sb.storage.from('anexos').remove(ids.map(f=>PASTA+f+'.jpg')).catch(()=>{})};
 
 function render(){
   const cnt=f=>list.filter(f).length;
@@ -206,7 +243,7 @@ function render(){
     <div class="cb"><div class="no">${esc(num(o.num))} · ${esc(fmtD(o.data))}</div><h3>${esc(o.titulo||'Sem título')}</h3>
     <div class="tags"><span class="tg ${stc(o.status)}">${esc(o.status)}</span><span class="tg t-${esc(o.prio)}">${esc(o.prio)}</span>${n?`<span class="tg">${n} ${n>1?'itens pendentes':'item pendente'}</span>`:''}${(o.fotos||[]).length>1?`<span class="tg">${o.fotos.length} fotos</span>`:''}${total(o)||nv(o.max)?`<span class="tg ${over(o)?'t-over':''}">${esc(brl(total(o)))}${nv(o.max)?' de '+esc(brl(o.max)):''}${over(o)?' · acima do limite':''}</span>`:''}</div></div></article>`}).join('')
    :`<div class="empty" style="grid-column:1/-1"><h2>${list.length?'Nenhuma OS neste filtro':'Nenhuma ordem de serviço ainda'}</h2><p>${list.length?'Troque o filtro ou a busca.':'Toque em “+ Nova OS” para registrar a primeira: ferramenta, fotos e itens para comprar ou consertar.'}</p></div>`;
-  hydrate($('#grid'));renderItens();
+  if(sb)hydrate($('#grid'));renderItens();
 }
 function allItens(){const r=[];for(const o of sorted())(o.itens||[]).forEach((it,i)=>r.push({o,it,i}));return r}
 function renderItens(){
@@ -219,15 +256,10 @@ function renderItens(){
   $('#itab').innerHTML=r.length?`<table class="stack"><thead><tr><th>Feito</th><th>Item</th><th>Qtd</th><th>Tipo</th><th>Valor</th><th>OS</th><th>Ferramenta</th></tr></thead><tbody>${r.map(x=>`<tr class="${x.it.feito?'ok':''}"><td><input type="checkbox" aria-label="Marcar como resolvido" data-o="${esc(x.o.id)}" data-x="${x.i}" ${x.it.feito?'checked':''}></td><td>${esc(x.it.desc)}</td><td class="n">${esc(x.it.qtd)}</td><td>${esc(x.it.tipo)}</td><td class="n">${sub(x.it)?esc(brl(sub(x.it))):''}</td><td><button class="lnk" data-open="${esc(x.o.id)}">${esc(num(x.o.num))}</button></td><td>${esc(x.o.titulo)}</td></tr>`).join('')}</tbody></table>`
    :`<div class="empty"><h2>Nada aqui</h2><p>Os itens são adicionados dentro de cada OS, em “Itens para comprar ou consertar”.</p></div>`;
 }
-function renderEquipe(){const my=(me&&me.email||'').toLowerCase();$('#eql').innerHTML=equipe.map(e=>`<li><span>${esc(e)}${e===my?' (você)':''}</span>${e===my?'':`<button class="danger" data-rm="${esc(e)}">Tirar</button>`}</li>`).join('')||'<li>Ninguém na lista.</li>'}
-function route(){const h=location.hash;const i=h==='#itens',e=h==='#equipe';$('#vO').hidden=i||e;$('#vI').hidden=!i;$('#vE').hidden=!e;$('#tabO').classList.toggle('on',!i&&!e);$('#tabI').classList.toggle('on',i);$('#tabE').classList.toggle('on',e)}
+function route(){const i=location.hash==='#itens';$('#vO').hidden=i;$('#vI').hidden=!i;$('#tabO').classList.toggle('on',!i);$('#tabI').classList.toggle('on',i)}
 
-async function put(o){
-  o.atualizada=Date.now();o.por=me?me.email:'';
-  const i=list.findIndex(x=>x.id===o.id);if(i<0)list.push(o);else list[i]=o;render();
-  try{await setDoc(doc(db,'os',o.id),o)}catch(e){toast('Não foi possível salvar. Verifique a conexão.');throw e}
-}
-async function remove(o){list=list.filter(x=>x.id!==o.id);render();try{await Promise.all((o.fotos||[]).map(p=>deleteDoc(doc(db,'fotos',p.fid))));await deleteDoc(doc(db,'os',o.id))}catch(e){toast('Não foi possível excluir.')}}
+function put(o){o.atualizada=Date.now();o.por=me?me.email:'';const i=list.findIndex(x=>x.id===o.id);if(i<0)list.push(o);else list[i]=o;render();agendar()}
+function remove(o){list=list.filter(x=>x.id!==o.id);render();agendar();apagarFotos((o.fotos||[]).map(p=>p.fid))}
 
 function open(id){
   const o=list.find(x=>x.id===id);orig=o?clone(o):null;added=[];
@@ -247,10 +279,7 @@ function open(id){
   <div class="acts"><div>${o?'<button class="danger" id="del">Excluir OS</button>':''}</div><div><button id="canc">Cancelar</button><button class="pri" id="salva">Salvar OS</button></div></div>`;
   drawFotos();drawIts();$('#ov').classList.add('on');document.body.style.overflow='hidden';setTimeout(()=>$('[data-f=titulo]').focus(),30);
 }
-function close(saved){
-  if(!saved&&added.length)added.forEach(f=>deleteDoc(doc(db,'fotos',f)).catch(()=>{}));
-  added=[];$('#ov').classList.remove('on');document.body.style.overflow='';cur=null;orig=null;
-}
+function close(saved){if(!saved)apagarFotos(added);added=[];$('#ov').classList.remove('on');document.body.style.overflow='';cur=null;orig=null}
 function drawFotos(){
   $('#fotos').innerHTML=cur.fotos.map((p,i)=>`<div class="ft"><img data-fid="${esc(p.fid)}" alt="Foto ${i+1}" data-big="${i}"><button data-rf="${i}" aria-label="Remover foto">✕</button></div>`).join('')
    +`<label class="add">+ Foto<br>(câmera ou galeria)<input type="file" accept="image/*" multiple id="file"></label>`;
@@ -267,17 +296,17 @@ function drawIts(){
   $('#its').innerHTML=(cur.itens.length?'<div class="it ith"><span></span><span>Item</span><span>Qtd</span><span>Tipo</span><span>Valor unit. (R$)</span><span></span></div>':'')+(cur.itens.length?cur.itens.map((t,i)=>`<div class="it"><input type="checkbox" data-k="feito" data-n="${i}" ${t.feito?'checked':''} aria-label="Resolvido"><input data-k="desc" data-n="${i}" value="${esc(t.desc)}" placeholder="Ex.: Correia, rolamento…" aria-label="Item"><input type="number" min="0" step="1" data-k="qtd" data-n="${i}" value="${esc(t.qtd)}" aria-label="Quantidade"><select data-k="tipo" data-n="${i}" aria-label="Tipo"><option ${t.tipo==='Comprar'?'selected':''}>Comprar</option><option ${t.tipo==='Consertar'?'selected':''}>Consertar</option></select><input type="number" inputmode="decimal" min="0" step="0.01" data-k="valor" data-n="${i}" value="${esc(t.valor??'')}" placeholder="R$ unit." aria-label="Valor unitário em reais"><button class="x" data-ri="${i}" aria-label="Remover item">✕</button></div>`).join('')
    :'<p class="meta" style="margin:0 0 10px">Nenhum item. Adicione peças para comprar ou partes para consertar.</p>');
 }
-function shrink(file,max,qual){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',qual))};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Formato de imagem não suportado'))};im.src=u})}
+function shrink(file,max){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('falha ao reduzir')),'image/jpeg',.8)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('formato de imagem não suportado'))};im.src=u})}
 async function addFotos(files){
   const alvo=cur;
   for(const f of files){
     toast('Enviando foto…');
     try{
-      let d=await shrink(f,1280,.72);if(d.length>900000)d=await shrink(f,900,.6);
-      const fid=uid();await setDoc(doc(db,'fotos',fid),{data:d,os:alvo.id,por:me.email,em:Date.now()});
-      fotoCache.set(fid,d);alvo.fotos.push({fid});if(cur===alvo){added.push(fid);drawFotos()}
+      const b=await shrink(f,1600),fid=uid();
+      const {error}=await sb.storage.from('anexos').upload(PASTA+fid+'.jpg',b,{upsert:true,contentType:'image/jpeg'});if(error)throw error;
+      fotoCache.set(fid,URL.createObjectURL(b));alvo.fotos.push({fid});if(cur===alvo){added.push(fid);drawFotos()}
       toast('Foto adicionada');
-    }catch(e){toast('Não foi possível adicionar a foto: '+(e.message||'erro'))}
+    }catch(e){toast('Não foi possível enviar a foto: '+(e.message||'erro'))}
   }
 }
 
@@ -289,33 +318,30 @@ $('#q').oninput=e=>{q=e.target.value;render()};
 $('#grid').onclick=e=>{const c=e.target.closest('.card');if(c)open(c.dataset.id)};
 $('#grid').onkeydown=e=>{const c=e.target.closest('.card');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(c.dataset.id)}};
 $('#itab').onclick=e=>{const b=e.target.closest('[data-open]');if(b)open(b.dataset.open)};
-$('#itab').onchange=e=>{const c=e.target;if(!c.dataset.o)return;const o=list.find(x=>x.id===c.dataset.o);if(!o)return;const n=clone(o);n.itens[+c.dataset.x].feito=c.checked;put(n).catch(()=>{})};
+$('#itab').onchange=e=>{const c=e.target;if(!c.dataset.o)return;const o=list.find(x=>x.id===c.dataset.o);if(!o)return;const n=clone(o);n.itens[+c.dataset.x].feito=c.checked;put(n)};
 $('#copy').onclick=async()=>{const r=allItens().filter(x=>!x.it.feito);if(!r.length)return toast('Nenhum item pendente');
   const t=['Comprar','Consertar'].map(k=>{const g=r.filter(x=>x.it.tipo===k);return g.length?k.toUpperCase()+':\n'+g.map(x=>`- ${x.it.qtd||1}x ${x.it.desc}${sub(x.it)?' — '+brl(sub(x.it)):''} (${num(x.o.num)} ${x.o.titulo})`).join('\n'):''}).filter(Boolean).join('\n\n');
   const vt=r.reduce((s,x)=>s+sub(x.it),0);const t2=vt?t+'\n\nTOTAL ESTIMADO: '+brl(vt):t;
   try{await navigator.clipboard.writeText(t2);toast('Lista copiada — cole no WhatsApp ou e-mail')}catch(e){toast('Não foi possível copiar')}};
-$('#eqf').onsubmit=async e=>{e.preventDefault();const m=$('#eqm').value.trim().toLowerCase();if(!m)return;
-  try{await setDoc(doc(db,'equipe',m),{por:me.email,em:Date.now()});$('#eqm').value='';toast('Acesso liberado para '+m)}catch(err){toast('Não foi possível liberar.')}};
-$('#eql').onclick=async e=>{const b=e.target.closest('[data-rm]');if(!b)return;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Confirmar';return}
-  try{await deleteDoc(doc(db,'equipe',b.dataset.rm));toast('Acesso removido')}catch(err){toast('Não foi possível remover.')}};
 $('#ov').onclick=e=>{if(e.target.id==='ov')close(false)};
 $('#sheet').oninput=e=>{const t=e.target;if(t.dataset.f)cur[t.dataset.f]=t.value;else if(t.dataset.k&&t.dataset.k!=='feito')cur.itens[+t.dataset.n][t.dataset.k]=t.value;if(t.dataset.f==='max'||/^(qtd|valor)$/.test(t.dataset.k||''))drawTot()};
 $('#sheet').onchange=e=>{const t=e.target;if(t.id==='file'){addFotos([...t.files]);t.value=''}else if(t.dataset.k==='feito')cur.itens[+t.dataset.n].feito=t.checked};
-$('#sheet').onclick=async e=>{const t=e.target.closest('button,img');if(!t)return;
+$('#sheet').onclick=e=>{const t=e.target.closest('button,img');if(!t)return;
   if(t.id==='fecha'||t.id==='canc')close(false);
   else if(t.id==='addit'){cur.itens.push({desc:'',qtd:1,tipo:'Comprar',feito:false});drawIts();const l=$('#its').querySelectorAll('[data-k=desc]');l[l.length-1].focus()}
   else if(t.dataset.ri){cur.itens.splice(+t.dataset.ri,1);drawIts()}
   else if(t.dataset.rf){cur.fotos.splice(+t.dataset.rf,1);drawFotos()}
   else if(t.dataset.big){const v=fotoCache.get(cur.fotos[+t.dataset.big].fid);if(v){const lb=$('#lb');lb.querySelector('img').src=v;lb.classList.add('on')}}
-  else if(t.id==='del'){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Toque de novo para excluir';clearTimeout(armT);armT=setTimeout(()=>{t.classList.remove('arm');t.textContent='Excluir OS'},4000)}else{const o=orig;added.forEach(f=>deleteDoc(doc(db,'fotos',f)).catch(()=>{}));added=[];close(true);await remove(o);toast('OS excluída')}}
+  else if(t.id==='del'){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='Toque de novo para excluir';clearTimeout(armT);armT=setTimeout(()=>{t.classList.remove('arm');t.textContent='Excluir OS'},4000)}else{const o=orig;apagarFotos(added);added=[];close(true);remove(o);toast('OS excluída')}}
   else if(t.id==='salva'){if(!cur.titulo.trim()){toast('Informe a ferramenta ou equipamento');$('[data-f=titulo]').focus();return}
-    cur.itens=cur.itens.filter(i=>String(i.desc).trim());const o=cur,old=orig;t.disabled=true;
-    try{await put(o);
-      const keep=new Set(o.fotos.map(p=>p.fid));[...((old&&old.fotos)||[]).map(p=>p.fid),...added].filter(f=>!keep.has(f)).forEach(f=>deleteDoc(doc(db,'fotos',f)).catch(()=>{}));added=[];
-      close(true);toast(over(o)?'OS salva — atenção: passou do valor máximo de gasto':'OS salva')}catch(e){t.disabled=false}}};
+    cur.itens=cur.itens.filter(i=>String(i.desc).trim());const o=cur,old=orig;
+    const keep=new Set(o.fotos.map(p=>p.fid));apagarFotos([...((old&&old.fotos)||[]).map(p=>p.fid),...added].filter(f=>!keep.has(f)));added=[];
+    put(o);close(true);toast(over(o)?'OS salva — atenção: passou do valor máximo de gasto':'OS salva')}};
 $('#lb').onclick=()=>$('#lb').classList.remove('on');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#lb').classList.contains('on'))$('#lb').classList.remove('on');else if(cur)close(false)}});
 window.addEventListener('hashchange',route);
+window.addEventListener('beforeunload',e=>{if(pendente||salvando){e.preventDefault();e.returnValue=''}});
 route();render();
+}
 </script>
 </body></html>

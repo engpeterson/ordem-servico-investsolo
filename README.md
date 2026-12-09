@@ -5,29 +5,23 @@ App web para a equipe abrir ordens de serviço de manutenção, com:
 - fotos da ferramenta (câmera ou galeria);
 - itens para comprar ou consertar, com quantidade e valor;
 - valor máximo de gasto por OS, com aviso quando passa do limite;
-- lista geral de itens pendentes, que pode ser copiada para o WhatsApp;
-- acesso só para os e-mails liberados na aba "Equipe" (login com Google).
+- lista geral de itens pendentes, que pode ser copiada para o WhatsApp.
 
-Os dados ficam no Firebase (Firestore, plano gratuito). As fotos são reduzidas
-no celular antes de serem enviadas e ficam guardadas no próprio Firestore,
-então não é preciso o plano pago do Firebase.
+## Onde ficam os dados
+
+Usa o **mesmo Supabase do sistema InvestSolo** (`investsolo-app`):
+
+- **Login:** os mesmos e-mails e senhas do sistema. Quem não está cadastrado em
+  "Usuários" no sistema não consegue ler nem gravar nada (regras já existentes no banco).
+- **OS:** uma linha da tabela `app_state`, com a chave `os_manutencao`. Quando duas
+  pessoas salvam ao mesmo tempo, as listas são juntadas item a item.
+- **Fotos:** bucket privado `anexos`, pasta `os-manutencao/`. São reduzidas no
+  celular antes de enviar.
+
+Não é preciso criar nada novo no Supabase.
 
 ## Arquivos
 
 - `index.html` — o app.
-- `config.js` — identificação do projeto Firebase (não é senha).
-- `firestore.rules` — regras de segurança para colar no Console do Firebase.
-
-## Como configurar o Firebase (uma vez)
-
-1. Em https://console.firebase.google.com, crie um projeto.
-2. **Authentication** → Começar → método **Google** → ativar.
-3. **Authentication** → Configurações → **Domínios autorizados** → adicionar
-   o domínio do GitHub Pages (ex.: `seu-usuario.github.io`).
-4. **Firestore Database** → Criar banco de dados → modo de produção.
-5. **Firestore** → **Regras** → colar o conteúdo de `firestore.rules` → Publicar.
-6. **Firestore** → **Dados** → criar a coleção `equipe` e um documento cujo
-   **ID é o seu e-mail Google em minúsculas** (pode deixar um campo qualquer).
-   Depois disso, as outras pessoas são liberadas pela aba "Equipe" do app.
-7. **Configurações do projeto** → Seus apps → app **Web** (`</>`) → copiar os
-   valores de `firebaseConfig` para o arquivo `config.js`.
+- `js/config.js` — endereço e chave pública do Supabase (a mesma do sistema).
+- `js/supabase.min.js` — biblioteca oficial do Supabase (cópia da usada no sistema).
